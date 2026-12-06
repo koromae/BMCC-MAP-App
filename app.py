@@ -27,6 +27,8 @@ def signup():
         email = request.form["email"]
         password = request.form["password"]
         about = request.form["about"]
+        role = request.form["role"]
+    
 
         hashed = generate_password_hash(password)
         conn = get_database()
@@ -34,9 +36,17 @@ def signup():
         try:
             conn.execute("INSERT INTO ACCOUNT (email, fName, lName, about, password) VALUES (?, ?, ?, ?, ?)",
                          (email, fName, lName, about, hashed))
+            cur = conn.execute("INSERT INTO ACCOUNT (email, fName, lName, about, password) VALUES (?, ?, ?, ?, ?)",
+            (email, fName, lName, about, hashed))
             conn.commit()
+            session["accountID"] = cur.lastrowid
             conn.close()
-            return redirect(url_for("home"))
+
+            if role == "mentor":
+                return redirect(url_for("mentor_profile"))
+            return redirect(url_for("student_profile"))
+
+
 
         except sqlite3.IntegrityError:
             conn.close()
@@ -44,6 +54,14 @@ def signup():
 
     return render_template("signup.html")
 
+
+@app.route("/profile/student", methods=["GET", "POST"])
+def student_profile():
+    return "Student form coming soon"
+
+@app.route("/profile/mentor", methods=["GET", "POST"])
+def mentor_profile():
+    return "Mentor form coming soon"
 
 if __name__ == "__main__":
     app.run(debug=True)

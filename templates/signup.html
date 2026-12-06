@@ -28,6 +28,13 @@ Sign Up - BMCC MAP
             <label for ="about">About You</label><br>
             <textarea id="about" name="about" rows="4"></textarea><br>
             
+            <label for="role">I am signing up as a...</label><br>
+            <select id="role" name="role" required>
+                <option value="">-- Choose one --</option>
+                <option value="student">Student</option>
+                <option value="mentor">Mentor</option>
+            </select><br>
+            
             <input type="submit" value="Create account">
         </form>
 {% endblock %}
