@@ -34,8 +34,6 @@ def signup():
         conn = get_database()
 
         try:
-            conn.execute("INSERT INTO ACCOUNT (email, fName, lName, about, password) VALUES (?, ?, ?, ?, ?)",
-                         (email, fName, lName, about, hashed))
             cur = conn.execute("INSERT INTO ACCOUNT (email, fName, lName, about, password) VALUES (?, ?, ?, ?, ?)",
             (email, fName, lName, about, hashed))
             conn.commit()
