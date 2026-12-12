@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block title %}
+Finish Sign Up - BMCC MAP
+{% endblock %}
+{% block content %}
+    <h2>Finish creating your account</h2>
+    <p>Tell us how you want to use BMCC MAP:</p>
+    <p>
+        <a href="{{ url_for('student_profile') }}" class="button">I am a student</a>
+        <a href="{{ url_for('mentor_profile') }}" class="button secondary">I am a mentor</a>
+    </p>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+{% block title %}
+Find a Mentor - BMCC MAP
+{% endblock %}
+{% block content %}
+    <h2>Find a mentor</h2>
+    <form method="GET" action="{{ url_for('mentors') }}" class="search">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search by name, major, school or topic">
+        <input type="submit" value="Search">
+    </form>
+
+    {% if mentors %}
+    <div class="cards">
+        {% for m in mentors %}
+        <div class="card">
+            <h3>{{ m.fName }} {{ m.lName }}</h3>
+            <p class="tag">{{ 'BMCC alum' if m.classStanding == 'alum' else 'BMCC sophomore' }} &middot; {{ m.currentSchool }}</p>
+            {% if m.major %}<p><strong>Major:</strong> {{ m.major }}</p>{% endif %}
+            {% if m.professionalArea %}<p><strong>Field:</strong> {{ m.professionalArea }}</p>{% endif %}
+            <p><strong>Can help with:</strong> {{ m.canHelpWith }}</p>
+            {% if m.about %}<p class="about">{{ m.about }}</p>{% endif %}
+            {% if session.role == "student" %}
+            <form method="POST" action="{{ url_for('connect', otherID=m.mentorID) }}">
+                <input type="submit" value="Request mentor">
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p>No mentors found{% if search %} for "{{ search }}"{% endif %}.</p>
+    {% endif %}
+{% endblock %}

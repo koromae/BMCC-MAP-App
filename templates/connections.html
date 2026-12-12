@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% block title %}
+My Connections - BMCC MAP
+{% endblock %}
+{% block content %}
+    <h2>My connections</h2>
+    {% if connections %}
+    <table>
+        <thead>
+            <tr>
+                <th>{{ 'Mentor' if role == 'student' else 'Student' }}</th>
+                <th>Email</th>
+                <th>Requested by</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for c in connections %}
+            <tr>
+                <td>{{ c.fName }} {{ c.lName }}</td>
+                <td>{% if c.status == 'accepted' %}<a href="mailto:{{ c.email }}">{{ c.email }}</a>{% else %}<span class="hint">shown once accepted</span>{% endif %}</td>
+                <td>{{ 'You' if c.requestedBy == role else c.requestedBy|capitalize }}</td>
+                <td>{{ c.requestDate[:10] }}</td>
+                <td><span class="status {{ c.status }}">{{ c.status }}</span></td>
+                <td class="actions">
+                    {% if c.status == 'pending' and c.requestedBy != role %}
+                        <form method="POST" action="{{ url_for('update_connection', connectionID=c.connectionID, action='accept') }}">
+                            <input type="submit" value="Accept">
+                        </form>
+                        <form method="POST" action="{{ url_for('update_connection', connectionID=c.connectionID, action='ignore') }}">
+                            <input type="submit" value="Ignore" class="secondary">
+                        </form>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('delete_connection', connectionID=c.connectionID) }}"
+                          onsubmit="return confirm('Remove this connection?');">
+                        <input type="submit" value="{{ 'Cancel' if c.status == 'pending' and c.requestedBy == role else 'Remove' }}" class="danger">
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No connections yet.
+        {% if role == 'student' %}<a href="{{ url_for('mentors') }}">Find a mentor</a>{% else %}<a href="{{ url_for('students') }}">Find a student</a>{% endif %}
+        to get started.</p>
+    {% endif %}
+{% endblock %}
