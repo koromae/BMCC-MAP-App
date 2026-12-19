@@ -3,14 +3,29 @@
 BMCC MAP (Mentorship Accessibility Platform)
 {% endblock %}
 {% block content %}
+<section class="hero">
+    <img src="{{ url_for('static', filename='logo-icon.png') }}" alt="BMCC MAP logo" height="160">
     <h1>BMCC MAP</h1>
-    <p>  Mentorship Accessibility Platform </p>
-<img src="{{ url_for('static', filename='logo-icon.png') }}" alt="BMCC MAP logo" height="200">
- {% if not session.accountID %} 
-    <p>Connecting BMCC freshmen with sophomores and alumni who've already walked the same path. Get guidance on classes, scholarships, transfer plans, and campus resources from students who know BMCC firsthand.</p>
-    <a href="{{ url_for('signup') }}">Sign up</a>
-{% else %}
-    <p>Welcome! Ready to make a connection? </p>
-{% endif %}
-{% endblock %}
+    <p class="subtitle">Mentorship Accessibility Platform</p>
 
+{% if not session.accountID %}
+    <p>Connecting BMCC freshmen with sophomores and alumni who've already walked the same path. Get guidance on classes, scholarships, transfer plans, and campus resources from students who know BMCC firsthand.</p>
+    <p>
+        <a href="{{ url_for('signup') }}" class="button">Sign up</a>
+        <a href="{{ url_for('login') }}" class="button secondary">Log in</a>
+    </p>
+{% else %}
+    <p>Welcome! Ready to make a connection?</p>
+    <p>
+        {% if session.role == "student" %}
+            <a href="{{ url_for('mentors') }}" class="button">Find a mentor</a>
+        {% elif session.role == "mentor" %}
+            <a href="{{ url_for('students') }}" class="button">Find a student</a>
+        {% else %}
+            <a href="{{ url_for('choose_role') }}" class="button">Finish creating your account</a>
+        {% endif %}
+        <a href="{{ url_for('connections') }}" class="button secondary">My connections</a>
+    </p>
+{% endif %}
+</section>
+{% endblock %}

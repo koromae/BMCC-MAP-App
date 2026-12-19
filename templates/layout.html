@@ -1,16 +1,45 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <meta charset = "utf-8" />
-        <title> {% block title %}{% endblock %}</title>
-        <link rel ="stylesheet" type = "text/css" href="{{url_for('static', filename='site.css')}}" />
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}{% endblock %}</title>
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='site.css') }}" />
     </head>
 
     <body>
-        <div class = "navbar">
-            <a href ="{{ url_for('home') }}" class="navbar-brand">Home</a>
-        </div>
-        {% block content %}{% endblock %}
-    </body>
+        <nav class="navbar">
+            <a href="{{ url_for('home') }}" class="navbar-brand">
+                <img src="{{ url_for('static', filename='logo-icon.png') }}" alt="" height="32">
+                BMCC MAP
+            </a>
+            <div class="navbar-links">
+                {% if session.accountID %}
+                    {% if session.role == "student" %}
+                        <a href="{{ url_for('mentors') }}">Find a mentor</a>
+                    {% elif session.role == "mentor" %}
+                        <a href="{{ url_for('students') }}">Find a student</a>
+                    {% endif %}
+                    <a href="{{ url_for('connections') }}">My connections</a>
+                    <a href="{{ url_for('account') }}">My account</a>
+                    <a href="{{ url_for('logout') }}">Log out</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Log in</a>
+                    <a href="{{ url_for('signup') }}" class="button">Sign up</a>
+                {% endif %}
+            </div>
+        </nav>
 
+        <main class="body-content">
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <p class="flash">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer>BMCC MAP &middot; Mentorship Accessibility Platform &middot; CIS 395</footer>
+    </body>
 </html>

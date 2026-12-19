@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% block title %}
+Student Profile - BMCC MAP
+{% endblock %}
+{% block content %}
+    {% if profile %}
+        <h2>Edit your student profile</h2>
+    {% else %}
+        <h2>Tell us about your studies</h2>
+        <p class="hint">Step 2 of 2</p>
+    {% endif %}
+    <form method="POST" action="{{ url_for('student_profile') }}" class="form">
+        <label for="major">Major</label>
+        <input type="text" id="major" name="major" value="{{ profile.major if profile else '' }}" required>
+
+        <label for="gpa">GPA (leave empty if you don't have one yet)</label>
+        <input type="number" id="gpa" name="gpa" step="0.01" min="0" max="4" value="{{ profile.gpa if profile and profile.gpa is not none else '' }}">
+
+        <label for="classStanding">Class standing</label>
+        <select id="classStanding" name="classStanding" required>
+            <option value="freshman" {% if profile and profile.classStanding == 'freshman' %}selected{% endif %}>Freshman</option>
+            <option value="sophomore" {% if profile and profile.classStanding == 'sophomore' %}selected{% endif %}>Sophomore</option>
+        </select>
+
+        <label for="graduationYear">Expected graduation year</label>
+        <input type="number" id="graduationYear" name="graduationYear" min="2024" max="2040" value="{{ profile.graduationYear if profile else '' }}" required>
+
+        <label for="targetSchool">School you hope to transfer to</label>
+        <input type="text" id="targetSchool" name="targetSchool" value="{{ profile.targetSchool or '' if profile else '' }}">
+
+        <label for="criteriaInMentor">What are you looking for in a mentor?</label>
+        <textarea id="criteriaInMentor" name="criteriaInMentor" rows="3">{{ profile.criteriaInMentor or '' if profile else '' }}</textarea>
+
+        <input type="submit" value="{{ 'Save changes' if profile else 'Finish sign up' }}">
+    </form>
+{% endblock %}
