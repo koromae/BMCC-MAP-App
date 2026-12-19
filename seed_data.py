@@ -10,7 +10,6 @@ conn.execute("PRAGMA foreign_keys = ON")
 password = generate_password_hash("demo123")
 
 mentors = [
-    # email, fName, lName, about, classStanding, currentSchool, major, professionalArea, canHelpWith, maxMentee
     ("aisha@demo.com", "Aisha", "Bello", "Transferred to Columbia GS through the BMCC pipeline.",
      "alum", "Columbia University (GS)", "Computer Science", "Software engineering",
      "Columbia GS pipeline, transfer essays, CS course planning", 3),
@@ -23,7 +22,6 @@ mentors = [
 ]
 
 students = [
-    # email, fName, lName, about, major, gpa, classStanding, graduationYear, targetSchool, criteriaInMentor
     ("maya@demo.com", "Maya", "Johnson", "First semester, interested in tech.",
      "Computer Science", None, "freshman", 2028, "Columbia University", "Someone who transferred to an Ivy"),
     ("omar@demo.com", "Omar", "Diallo", "Working part time, want to finish in two years.",
@@ -48,7 +46,7 @@ for email, f, l, about, major, gpa, standing, year, target, criteria in students
                           VALUES (?, ?, ?, ?, ?, ?, ?)""", (cur.lastrowid, major, gpa, standing, year, target, criteria))
     student_ids[f] = cur.lastrowid
 
-# a few connections so "My connections" has something to show
+#these are few connection for the purpose of the demo
 connections = [
     ("Maya", "Aisha", "student", "accepted"),
     ("Omar", "Carlos", "student", "pending"),

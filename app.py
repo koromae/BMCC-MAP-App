@@ -9,11 +9,9 @@ app.secret_key = "8403nnfe923434muf24"
 def get_database():
     conn = sqlite3.connect("database.db")
     conn.execute("PRAGMA foreign_keys = ON")
-    conn.row_factory = sqlite3.Row   # lets us write row["fName"] instead of row[2]
+    conn.row_factory = sqlite3.Row   
     return conn
 
-
-# ---------- helpers ----------
 
 def logged_in():
     return "accountID" in session
@@ -30,14 +28,12 @@ def get_profile(conn):
     return None, None
 
 
-# ---------- home ----------
 
 @app.route("/")
 def home():
     return render_template("home.html")
 
 
-# ---------- sign up (step 1) ----------
 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
@@ -71,8 +67,6 @@ def signup():
     return render_template("signup.html")
 
 
-# ---------- login / logout ----------
-
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -91,7 +85,6 @@ def login():
         conn.close()
 
         if role is None:
-            # account exists but sign-up step 2 was never finished
             return redirect(url_for("choose_role"))
 
         session["role"] = role
@@ -113,7 +106,6 @@ def choose_role():
     return render_template("choose_role.html")
 
 
-# ---------- profiles (sign-up step 2, also used to edit) ----------
 
 @app.route("/profile/student", methods=["GET", "POST"])
 def student_profile():
@@ -129,18 +121,18 @@ def student_profile():
 
     if request.method == "POST":
         major = request.form["major"]
-        gpa = request.form["gpa"] or None              # empty box -> NULL
+        gpa = request.form["gpa"] or None              # by default, if the user doesnt put a value, an empty box is considered null (0.0)
         classStanding = request.form["classStanding"]
         graduationYear = request.form["graduationYear"]
         targetSchool = request.form["targetSchool"]
         criteriaInMentor = request.form["criteriaInMentor"]
 
-        if profile is None:   # first time: Create
+        if profile is None:   
             conn.execute("""INSERT INTO STUDENT (accountID, major, gpa, classStanding, graduationYear, targetSchool, criteriaInMentor)
                             VALUES (?, ?, ?, ?, ?, ?, ?)""",
                          (session["accountID"], major, gpa, classStanding, graduationYear, targetSchool, criteriaInMentor))
             flash("Welcome to BMCC MAP! Your student profile is ready.")
-        else:                 # already exists: Update
+        else:                 
             conn.execute("""UPDATE STUDENT SET major = ?, gpa = ?, classStanding = ?, graduationYear = ?, targetSchool = ?, criteriaInMentor = ?
                             WHERE accountID = ?""",
                          (major, gpa, classStanding, graduationYear, targetSchool, criteriaInMentor, session["accountID"]))
@@ -174,12 +166,12 @@ def mentor_profile():
         canHelpWith = request.form["canHelpWith"]
         maxMentee = request.form["maxMentee"]
 
-        if profile is None:   # first time: Create
+        if profile is None:   
             conn.execute("""INSERT INTO MENTOR (accountID, classStanding, currentSchool, major, professionalArea, canHelpWith, maxMentee)
                             VALUES (?, ?, ?, ?, ?, ?, ?)""",
                          (session["accountID"], classStanding, currentSchool, major, professionalArea, canHelpWith, maxMentee))
             flash("Welcome to BMCC MAP! Your mentor profile is ready.")
-        else:                 # already exists: Update
+        else:                 
             conn.execute("""UPDATE MENTOR SET classStanding = ?, currentSchool = ?, major = ?, professionalArea = ?, canHelpWith = ?, maxMentee = ?
                             WHERE accountID = ?""",
                          (classStanding, currentSchool, major, professionalArea, canHelpWith, maxMentee, session["accountID"]))
@@ -193,7 +185,6 @@ def mentor_profile():
     return render_template("mentor_profile.html", profile=profile)
 
 
-# ---------- browse (Read) ----------
 
 @app.route("/mentors")
 def mentors():
@@ -233,7 +224,6 @@ def students():
     return render_template("students.html", students=rows, search=search)
 
 
-# ---------- connections ----------
 
 @app.route("/connect/<int:otherID>", methods=["POST"])
 def connect(otherID):
@@ -273,7 +263,7 @@ def connect(otherID):
         conn.commit()
         flash("Request sent!")
     except sqlite3.IntegrityError:
-        # UNIQUE (studentID, mentorID): a request between these two already exists
+        # UNIQUE (studentID, mentorID): a request between these two already exists, a 2nd connection attempt is automatically blocked.
         flash("You already have a request with this person.")
     conn.close()
     return redirect(back)
@@ -362,7 +352,7 @@ def delete_connection(connectionID):
     return redirect(url_for("connections"))
 
 
-# ---------- my account (Update / Delete) ----------
+
 
 @app.route("/account", methods=["GET", "POST"])
 def account():
@@ -390,7 +380,7 @@ def delete_account():
     conn = get_database()
     role, profile = get_profile(conn)
 
-    # delete children first, because of the foreign keys: CONNECTION -> STUDENT/MENTOR -> ACCOUNT
+    # NB: it will delete children first, because of the foreign keys: CONNECTION -> STUDENT/MENTOR -> ACCOUNT
     if role == "student":
         conn.execute("DELETE FROM CONNECTION WHERE studentID = ?", (profile["studentID"],))
         conn.execute("DELETE FROM STUDENT WHERE studentID = ?", (profile["studentID"],))
