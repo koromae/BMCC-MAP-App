@@ -121,7 +121,8 @@ def student_profile():
 
     if request.method == "POST":
         major = request.form["major"]
-        gpa = request.form["gpa"] or None              # by default, if the user doesnt put a value, an empty box is considered null (0.0)
+        gpa = request.form["gpa"] or None               # if the user leaves GPA empty, we store NULL by default.
+
         classStanding = request.form["classStanding"]
         graduationYear = request.form["graduationYear"]
         targetSchool = request.form["targetSchool"]
