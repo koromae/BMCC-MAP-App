@@ -2,11 +2,9 @@
 
 A database-driven web app that connects BMCC freshmen with sophomores and alumni who have already walked the same path.
 
-**Live demo:** https://koromae.pythonanywhere.com
-**Try it:** log in as `maya@demo.com` (student) or `aisha@demo.com` (mentor), password `demo123`
-**Built with:** Python · Flask · SQLite · Jinja · HTML/CSS
-
-![Home page](screenshots/home.png)
+- **Live demo:** https://koromae.pythonanywhere.com
+- **Try it:** log in as `maya@demo.com` (student) or `aisha@demo.com` (mentor), password `demo123`
+- **Built with:** Python · Flask · SQLite · Jinja · HTML/CSS
 
 ---
 
@@ -39,12 +37,6 @@ MAP lets freshmen find a mentor who matches their major, target school, or goals
 - **Mentee limits.** Each mentor sets a maximum number of mentees (3 by default).
 - **Account management.** Users can update their profile or permanently delete their account along with all their connections.
 
-## Screenshots
-
-| Sign up | Browse mentors | My connections |
-|---|---|---|
-| ![](screenshots/signup.png) | ![](screenshots/browse.png) | ![](screenshots/connections.png) |
-
 ## How it's built
 
 | Layer | Details |
@@ -55,8 +47,6 @@ MAP lets freshmen find a mentor who matches their major, target school, or goals
 | **Frontend** | Jinja templates that share one layout and one stylesheet |
 
 ## Database design
-
-![Schema diagram](screenshots/schema.png)
 
 - **ACCOUNT** is the parent table for every user. It holds email (UNIQUE, so nobody can sign up twice), name, an optional "about me," and the hashed password.
 - **STUDENT** and **MENTOR** each link to exactly one account (`accountID` is a UNIQUE foreign key) and hold role-specific details.
